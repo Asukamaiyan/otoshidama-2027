@@ -374,10 +374,13 @@ button{font-family:inherit;cursor:pointer;border:none;background:none}
 .parade-item{display:flex;align-items:center;gap:7px;background:#fff;padding:7px 9px;border-radius:10px;border:1.5px solid var(--kin);font-size:12px;font-weight:900}
 .parade-item svg{width:34px;height:24px;flex-shrink:0}
 
-/* 常駐UI（右上セーブ＆BGMバー） */
+/* 常駐UI（右上オートセーブ表示＆BGMバー） */
 #topBar{position:fixed;right:12px;top:12px;z-index:54;display:none;align-items:center;gap:8px}
-#saveBtn{height:42px;padding:0 14px;border-radius:999px;font-size:13px;font-weight:900;color:#fff;display:flex;align-items:center;gap:5px;white-space:nowrap}
-#saveBtn.saved-pulse{box-shadow:0 0 0 2px var(--kin-l),0 0 20px var(--kin)!important}
+#saveBtn{height:40px;padding:0 13px;border-radius:999px;font-size:12.5px;font-weight:900;color:#fff;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.autosave-dot{width:8px;height:8px;border-radius:50%;background:#4ade80;box-shadow:0 0 8px #4ade80;display:inline-block;transition:transform .25s,background .25s}
+#saveBtn.saved-pulse{box-shadow:0 0 0 2px var(--kin-l),0 0 18px var(--kin)!important}
+#saveBtn.saved-pulse .autosave-dot{background:#fae084;box-shadow:0 0 12px #fae084;transform:scale(1.45)}
+.auto-banner{background:#e8f8ee;border:1.5px solid #34a853;color:#14532d;border-radius:10px;padding:9px 12px;font-size:12.5px;font-weight:900;margin-bottom:10px;line-height:1.5}
 #bgmBtn{width:42px;height:42px;border-radius:50%;font-size:18px}
 #resumeBtn{position:absolute;left:50%;bottom:20%;transform:translateX(-50%);z-index:4;padding:12px 26px;border-radius:999px;font-weight:900;font-size:15px;white-space:nowrap;display:none;box-shadow:0 6px 24px rgba(0,0,0,.55)}
 #opening.open #resumeBtn{opacity:0;pointer-events:none;transition:opacity .3s}
@@ -575,7 +578,7 @@ details.maker summary{cursor:pointer;font-weight:900;font-size:13px;color:#5a381
       <div class="secret-cnt" id="secretCnt">🔍 境内の「ひみつの仕掛け」発見：0 / 6</div>
       <ul class="prize-cards" id="plist"></ul>
       <div style="text-align:center;display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:12px">
-        <button class="btn-sub glass tint-gold" id="hubSaveBtn" style="font-size:13.5px;padding:9px 18px">💾 セーブ・引き継ぎ帳</button>
+        <button class="btn-sub glass tint-gold" id="hubSaveBtn" style="font-size:13px;padding:9px 18px">📖 冒険の記録・プレゼント設定</button>
         <button class="re-letter-btn glass tint" id="reLetterBtn" style="margin:0">📜 黄金の祝詞絵巻をひらく</button>
       </div>
     </div>
@@ -704,39 +707,44 @@ details.maker summary{cursor:pointer;font-weight:900;font-size:13px;color:#5a381
 </div></section>
 
 <div id="topBar">
-  <button id="saveBtn" class="glass tint-dark" title="セーブ・引き継ぎ">💾 <span id="saveBtnTxt">セーブ</span></button>
+  <button id="saveBtn" class="glass tint-dark" title="自動セーブ有効・冒険の記録と設定"><span class="autosave-dot"></span><span id="saveBtnTxt">自動セーブON</span> ⚙️</button>
   <button id="bgmBtn" class="glass tint-dark" title="BGM切替">♪</button>
 </div>
 
-<!-- ============ セーブ＆引き継ぎ・プレゼントURL作成モーダル ============ -->
+<!-- ============ 冒険の記録・機種間引き継ぎ・プレゼントURL作成モーダル ============ -->
 <div id="saveModal">
   <div class="smodal-card">
     <div class="smodal-head">
-      <h3>💾 冒険の記録（セーブ帳）</h3>
+      <h3>📖 冒険の記録 ＆ 設定</h3>
       <button class="smodal-close" id="closeSaveBtn">✕</button>
     </div>
+    <div class="auto-banner">✅ <b>自動セーブ有効</b>：クリア状況やゲームの途中経過はすべて自動で保存されます（セーブ操作は不要です）</div>
     <div class="save-stat" id="saveStatBox"></div>
-    <div class="sbtn-grid">
-      <button class="sbtn gold" id="manualSaveBtn">💾 いまの進行状況をセーブする</button>
-      <button class="sbtn" id="copySaveUrlBtn">🔗 つづきから遊べる「セーブURL」をコピー</button>
-    </div>
-    <div class="code-box">
-      <label>🔑 ふっかつの合言葉（LINEや別端末への引き継ぎ用）</label>
-      <div class="code-row" style="margin-bottom:7px">
-        <input id="saveCodeOut" readonly onclick="this.select()">
-        <button id="copyCodeBtn">コピー</button>
+    <details class="maker" style="margin-bottom:10px;background:#fffaf0">
+      <summary>📱 別のスマホ・別ブラウザへデータを移すとき（通常は不要）</summary>
+      <p style="margin:8px 0;font-size:12px;color:#6a4a2a">同じスマホ・同じブラウザで遊ぶ場合は自動で続きから始まります。別の端末へ移したいときだけ使ってください。</p>
+      <div class="sbtn-grid">
+        <button class="sbtn" id="copySaveUrlBtn">🔗 つづきから遊べる「引き継ぎURL」をコピー</button>
       </div>
-      <label>📥 合言葉を入力してつづきから復元</label>
-      <div class="code-row">
-        <input id="saveCodeIn" placeholder="ここに合言葉を貼り付け">
-        <button id="loadCodeBtn" style="background:#25856a">復元する</button>
+      <div class="code-box" style="margin-bottom:0">
+        <label>🔑 ふっかつの合言葉</label>
+        <div class="code-row" style="margin-bottom:7px">
+          <input id="saveCodeOut" readonly onclick="this.select()">
+          <button id="copyCodeBtn">コピー</button>
+        </div>
+        <label>📥 合言葉を入力して復元</label>
+        <div class="code-row">
+          <input id="saveCodeIn" placeholder="ここに合言葉を貼り付け">
+          <button id="loadCodeBtn" style="background:#25856a">復元する</button>
+        </div>
       </div>
-    </div>
+    </details>
     <details class="maker">
       <summary>🎁 大人の方へ：お名前・景品カスタムURL作成 ＆ 初期化</summary>
       <div class="maker-fields" id="makerFields"></div>
       <div style="display:grid;gap:8px;margin-top:10px">
         <button class="sbtn gold" id="copyGiftUrlBtn" style="font-size:13px;padding:10px">✨ お名前・景品入りの「プレゼント用URL」をコピー</button>
+        <button class="sbtn sub" id="replayOpBtn">🚪 最初の「ふすま開門演出」をもう一度見る</button>
         <button class="sbtn sub" id="resetSaveBtn">🗑️ この端末のセーブデータを消して最初からにする</button>
       </div>
     </details>
@@ -1113,6 +1121,7 @@ function show(id){
 }
 function showNow(id){
   $$('.screen').forEach(s=>s.classList.toggle('active',s.id===id));current=id;
+  if(typeof STATE!=='undefined'){STATE.lastScreen=id;saveState()}
   if(id==='hub')switchBGM('hub');
   else if(id==='boss')switchBGM('boss');
   else if(ACTION_GAMES.has(id))switchBGM('action');
@@ -1161,20 +1170,28 @@ $('#toName').textContent=`${CHILD_NAME} へ ── ${FROM}より`;
 })();
 
 let opened=false;
-function openGates(fast=false){
+function openGates(fast=false,silent=false){
   if(opened)return;opened=true;
-  ac();initTone();SFX.open();$('#opening').classList.add('open');initThreeVista();
-  if(window.DeviceMotionEvent&&DeviceMotionEvent.requestPermission)DeviceMotionEvent.requestPermission().catch(()=>{});
-  setTimeout(()=>{startBGM('hub');$('#topBar').style.display='flex'},fast?600:2200);
+  if(typeof STATE!=='undefined'){STATE.opened=true;saveState()}
+  $('#opening').classList.add('open');initThreeVista();
+  if(!silent){
+    ac();initTone();SFX.open();
+    if(window.DeviceMotionEvent&&DeviceMotionEvent.requestPermission)DeviceMotionEvent.requestPermission().catch(()=>{});
+    setTimeout(()=>{startBGM('hub');$('#topBar').style.display='flex'},fast?400:2000);
+  }else{
+    $('#topBar').style.display='flex';
+    const unlockAudio=()=>{ac();initTone();startBGM(bgmMode)};
+    addEventListener('pointerdown',unlockAudio,{once:true});
+  }
   $('#hub').classList.add('active');current='hub';fxResize();
-  setTimeout(()=>$('#hub').classList.add('rise'),fast?80:260);
-  setTimeout(()=>{$('#opening').style.display='none'},fast?850:1900);
-  setTimeout(()=>{spawn(innerWidth/2,innerHeight*.28,{n:60,shape:'star',size:10,min:2,max:9,g:.08,colors:['#fae084','#fff','#d8a628']});launchHanabi()},fast?900:2500);
+  setTimeout(()=>$('#hub').classList.add('rise'),silent?20:fast?80:260);
+  setTimeout(()=>{$('#opening').style.display='none'},silent?50:fast?850:1900);
+  if(!silent)setTimeout(()=>{spawn(innerWidth/2,innerHeight*.28,{n:60,shape:'star',size:10,min:2,max:9,g:.08,colors:['#fae084','#fff','#d8a628']});launchHanabi()},fast?900:2500);
   restoreProgress();
   if(location.hash==='#boss'){forceUnlockBoss=true;refreshSanctuary()}
 }
-$('#openBtn').onclick=()=>openGates(false);
-$('#resumeBtn').onclick=()=>openGates(true);
+$('#openBtn').onclick=()=>openGates(false,false);
+$('#resumeBtn').onclick=()=>openGates(true,false);
 
 /* ---------- Three.js 壮大な3D天燈（スカイランタン）＆梅花・金箔 ---------- */
 let threeReady=false,camTarget={x:0,y:0};
@@ -1226,35 +1243,44 @@ function initThreeVista(){
   })(0);
 }
 
-/* ---------- セーブ＆ロード・URL引き継ぎ・ごほうび・黄金本殿 ---------- */
+/* ---------- 完全オートセーブ・URL引き継ぎ・ごほうび・黄金本殿 ---------- */
 const SAVE_KEY=CHILD_NAME==='〇〇ちゃん'?'nenga2027_grand':`nenga2027_grand_${CHILD_NAME}`;
+function readCookieSave(){
+  const k=encodeURIComponent(SAVE_KEY)+'=';
+  const hit=document.cookie.split('; ').find(r=>r.startsWith(k));
+  if(!hit)return null;
+  try{return b64uDec(hit.slice(k.length))}catch(e){return null}
+}
 const STATE=(()=>{
-  let base={done:{},ranks:{},boss:false,secrets:[],diff:'normal',savedAt:null};
+  let base={done:{},ranks:{},boss:false,secrets:[],diff:'normal',opened:false,lastScreen:'hub',mid:{},savedAt:null};
   try{
     const raw=localStorage.getItem(SAVE_KEY);
     if(raw)Object.assign(base,JSON.parse(raw));
+    else{const ck=readCookieSave();if(ck)Object.assign(base,ck)}
   }catch(e){}
+  if(!base.mid||typeof base.mid!=='object')base.mid={};
   return base;
 })();
-const DONE=STATE.done, RANKS=STATE.ranks;
+const DONE=STATE.done, RANKS=STATE.ranks, MID=STATE.mid;
 const FOUND=new Set(Array.isArray(STATE.secrets)?STATE.secrets:[]);
-let pendingStamp=null, forceUnlockBoss=false;
+let pendingStamp=null, pendingFirst=false, forceUnlockBoss=false;
 
 function encodeSaveCode(){
   let dm=0,sm=0;
   GAME_KEYS.forEach((k,i)=>{if(DONE[k])dm|=(1<<i)});
   SECRET_KEYS.forEach((k,i)=>{if(FOUND.has(k))sm|=(1<<i)});
   const m=['easy','normal','hard'].indexOf(DIFF);
-  return 'S27-'+b64uEnc({d:dm,s:sm,b:STATE.boss?1:0,m:m<0?1:m,r:RANKS});
+  return 'S27-'+b64uEnc({d:dm,s:sm,b:STATE.boss?1:0,m:m<0?1:m,r:RANKS,md:MID});
 }
 function applySavePayload(obj,merge=false){
-  if(!merge){Object.keys(DONE).forEach(k=>delete DONE[k]);Object.keys(RANKS).forEach(k=>delete RANKS[k]);FOUND.clear();STATE.boss=false}
+  if(!merge){Object.keys(DONE).forEach(k=>delete DONE[k]);Object.keys(RANKS).forEach(k=>delete RANKS[k]);Object.keys(MID).forEach(k=>delete MID[k]);FOUND.clear();STATE.boss=false}
   if(typeof obj.d==='number')GAME_KEYS.forEach((k,i)=>{if(obj.d&(1<<i))DONE[k]=1});
   if(typeof obj.s==='number')SECRET_KEYS.forEach((k,i)=>{if(obj.s&(1<<i))FOUND.add(k)});
   if(obj.b)STATE.boss=true;
   if(typeof obj.m==='number')DIFF=['easy','normal','hard'][obj.m]||'normal';
   if(obj.r&&typeof obj.r==='object')Object.assign(RANKS,obj.r);
-  STATE.diff=DIFF;
+  if(obj.md&&typeof obj.md==='object')Object.assign(MID,obj.md);
+  STATE.diff=DIFF;STATE.opened=true;
 }
 // URLパラメータ ?s=... にセーブデータがあれば自動統合＆URLクリーンアップ
 if(URL_PARAMS.get('s')){
@@ -1262,32 +1288,34 @@ if(URL_PARAMS.get('s')){
     applySavePayload(b64uDec(URL_PARAMS.get('s')),true);
     const cleanUrl=new URL(location.href);cleanUrl.searchParams.delete('s');
     history.replaceState(null,'',cleanUrl.pathname+cleanUrl.search+cleanUrl.hash);
-    setTimeout(()=>toast('📥 セーブURLから続きの記録を読み込みました！',3000),600);
+    setTimeout(()=>toast('📥 引き継ぎURLから続きの記録を自動復元しました！',3000),600);
   }catch(e){console.warn('Invalid save param',e)}
 }
 if(STATE.diff&&['easy','normal','hard'].includes(STATE.diff)){DIFF=STATE.diff;updateDiffUI()}
 
 let savePulseTimer=0;
-function saveState(manual=false){
+function saveState(){
   STATE.secrets=[...FOUND];
   STATE.diff=DIFF;
   STATE.savedAt=new Date().toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'});
   try{localStorage.setItem(SAVE_KEY,JSON.stringify(STATE))}catch(e){}
+  try{document.cookie=`${encodeURIComponent(SAVE_KEY)}=${b64uEnc(STATE)}; max-age=31536000; path=/; SameSite=Lax`}catch(e){}
   const sb=$('#saveBtn'),st=$('#saveBtnTxt');
   if(sb&&st){
-    st.textContent='保存済✓';sb.classList.add('saved-pulse');
+    st.textContent='自動保存済✓';sb.classList.add('saved-pulse');
     clearTimeout(savePulseTimer);
-    savePulseTimer=setTimeout(()=>{st.textContent='セーブ';sb.classList.remove('saved-pulse')},1800);
+    savePulseTimer=setTimeout(()=>{st.textContent='自動セーブON';sb.classList.remove('saved-pulse')},1500);
   }
-  if(manual){SFX.lock();toast('💾 現在の冒険データをしっかりセーブしました！',2200)}
   updateResumeButton();
 }
-if(URL_PARAMS.get('s'))saveState(false);
+// タブ切り替え・ブラウザ終了時にも確実に自動保存
+addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&opened)saveState()});
+addEventListener('pagehide',()=>{if(opened)saveState()});
 
 function updateResumeButton(){
   const cnt=Object.keys(DONE).filter(k=>PRIZES[k]).length;
   const rb=$('#resumeBtn');if(!rb)return;
-  if(cnt>0||FOUND.size>0||STATE.boss){
+  if(cnt>0||FOUND.size>0||STATE.boss||Object.keys(MID).length>0){
     rb.style.display='inline-block';
     rb.textContent=`⚡ つづきから遊ぶ（${cnt} / ${GAME_KEYS.length} 突破済）`;
   }else rb.style.display='none';
@@ -1303,11 +1331,12 @@ async function copyText(txt,okMsg){
 
 function renderSaveModal(){
   const cnt=Object.keys(DONE).filter(k=>PRIZES[k]).length;
+  const midList=Object.keys(MID).filter(k=>!DONE[k]);
   $('#saveStatBox').innerHTML=`
     👤 <b>${CHILD_NAME}</b> の冒険記録<br>
     ⛩️ 試練突破：<b>${cnt} / ${GAME_KEYS.length}</b>　🔍 ひみつ発見：<b>${FOUND.size} / 6</b><br>
-    🦁 最終決戦：<b>${STATE.boss?'制覇済み 🎊':'未制覇'}</b><br>
-    🕒 最終セーブ：<span>${STATE.savedAt||'自動保存待機中'}（このブラウザに自動保存）</span>`;
+    🦁 最終決戦：<b>${STATE.boss?'制覇済み 🎊':'未制覇'}</b>${midList.length?`<br>⏳ 途中保存中のゲーム：<b>${midList.length}件</b>`:''}<br>
+    🕒 最新オートセーブ：<span>${STATE.savedAt||'たった今'}</span>`;
   $('#saveCodeOut').value=encodeSaveCode();
   const mf=$('#makerFields');
   if(!mf.hasChildNodes()){
@@ -1318,24 +1347,22 @@ function renderSaveModal(){
       <label>最終決戦の特別賞<input id="mkBonus" value="${FINAL_BONUS.name}"></label>`;
   }
 }
-function openSaveModal(){saveState(false);renderSaveModal();$('#saveModal').classList.add('on');SFX.click()}
+function openSaveModal(){saveState();renderSaveModal();$('#saveModal').classList.add('on');SFX.click()}
 $('#saveBtn').onclick=openSaveModal;
 $('#hubSaveBtn').onclick=openSaveModal;
 $('#closeSaveBtn').onclick=()=>{SFX.click();$('#saveModal').classList.remove('on')};
 $('#saveModal').onclick=e=>{if(e.target.id==='saveModal'){$('#saveModal').classList.remove('on')}};
 
-$('#manualSaveBtn').onclick=()=>{saveState(true);renderSaveModal()};
 $('#copySaveUrlBtn').onclick=()=>{
-  saveState(false);
+  saveState();
   const u=new URL(location.href);u.hash='';u.searchParams.set('s',encodeSaveCode().replace(/^S27-/,''));
-  copyText(u.toString(),'🔗 つづきから遊べるセーブURLをコピーしました！');
+  copyText(u.toString(),'🔗 つづきから遊べる引き継ぎURLをコピーしました！');
 };
 $('#copyCodeBtn').onclick=()=>copyText($('#saveCodeOut').value,'🔑 ふっかつの合言葉をコピーしました！');
 $('#loadCodeBtn').onclick=()=>{
   const v=$('#saveCodeIn').value.trim();if(!v){toast('合言葉を入力してね！',1800);return}
   try{
-    applySavePayload(b64uDec(v),false);saveState(false);
-    // UI再構築
+    applySavePayload(b64uDec(v),false);saveState();
     $('#plist').innerHTML='';
     $$('.slot').forEach(s=>s.classList.remove('on','instant'));
     $$('.ema').forEach(e=>e.classList.remove('done'));
@@ -1353,24 +1380,32 @@ $('#copyGiftUrlBtn').onclick=()=>{
   u.searchParams.set('g',b64uEnc({c,f,p,b}));
   copyText(u.toString(),`🎁「${c}」専用のプレゼントURLをコピーしました！`);
 };
+$('#replayOpBtn').onclick=()=>{
+  STATE.opened=false;STATE.lastScreen='hub';saveState();
+  location.reload();
+};
 $('#resetSaveBtn').onclick=()=>{
   if(!confirm('本当にこの端末のセーブデータを消して最初（0/8）に戻しますか？'))return;
   localStorage.removeItem(SAVE_KEY);
+  document.cookie=`${encodeURIComponent(SAVE_KEY)}=; max-age=0; path=/`;
   const u=new URL(location.href);u.searchParams.delete('s');u.hash='';
   location.href=u.toString();
 };
 
 function win(game,label,rank='極・大吉'){
   if(game==='boss'){
-    STATE.boss=true;saveState();
+    STATE.boss=true;delete MID.boss;STATE.lastScreen='hub';saveState();
     $('#rRank').textContent='🎊 最終試練完全制覇 🎊';
     $('#rLabel').innerHTML=[...label].map((ch,i)=>`<span class="gl-letter" style="--c:${i}">${ch}</span>`).join('');
     $('#rIcon').innerHTML=ICONS[FINAL_BONUS.icon];
     $('#rName').textContent=FINAL_BONUS.name+'！';
-    pendingStamp='boss';
+    pendingStamp='boss';pendingFirst=false;
   }else{
     const p=PRIZES[game];
-    RANKS[game]=rank;
+    pendingFirst=!DONE[game];
+    DONE[game]=1;RANKS[game]=rank;delete MID[game];STATE.lastScreen='hub';
+    saveState(); // クリアした瞬間に即オートセーブ！
+    updateEmaBadge(game);
     $('#rRank').textContent=`評価：${rank}`;
     $('#rLabel').innerHTML=[...label].map((ch,i)=>`<span class="gl-letter" style="--c:${i}">${ch}</span>`).join('');
     $('#rIcon').innerHTML=ICONS[p.icon]||ICONS.gift;
@@ -1387,7 +1422,8 @@ function win(game,label,rank='極・大吉'){
 }
 
 $('#rOk').onclick=()=>{
-  SFX.click();$('#reward').classList.remove('on');const g=pendingStamp;pendingStamp=null;
+  SFX.click();$('#reward').classList.remove('on');
+  const g=pendingStamp,wasFirst=pendingFirst;pendingStamp=null;pendingFirst=false;
   if(g==='boss'){
     setTimeout(()=>{show('hub');refreshSanctuary();setTimeout(showGrandFinale,650)},300);
     return;
@@ -1395,10 +1431,8 @@ $('#rOk').onclick=()=>{
   setTimeout(()=>{
     show('hub');
     if(g){
-      const first=!DONE[g];DONE[g]=1;saveState();
-      updateEmaBadge(g);
-      if(first)setTimeout(()=>stamp(g),650);
-      else refreshSanctuary();
+      if(wasFirst)setTimeout(()=>stamp(g),650);
+      else{addPrizeCard(g,PRIZES[g]);refreshSanctuary()}
     }
   },300);
 };
@@ -1560,6 +1594,10 @@ function rouletteInit(){
     mk(hitM,86,133,-DVAL(.040,.064,.094)),
     mk(hitI,42,83,DVAL(.052,.082,.118))
   ];
+  if(MID.roulette>0&&MID.roulette<3){
+    rActive=MID.roulette;
+    for(let k=0;k<rActive;k++)RINGS[k].locked=true;
+  }
   updateRouletteHUD();
 }
 function updateRouletteHUD(){
@@ -1630,6 +1668,7 @@ $('#spinBtn').onclick=()=>{
     spawn(rect.left+rect.width/2,rect.top+45,{n:32,shape:'star',size:9,colors:['#fae084','#fff','#ef3b42']});
     rActive++;updateRouletteHUD();
     if(rActive<3){
+      MID.roulette=rActive;saveState();
       $('#rLead').textContent=rActive===1?'よしっ！次は逆回転する「中輪」の当たりを狙え！':'ラスト！高速回転する中心の「神核」を射抜け！！';
     }else{
       rCleared=true;$('#rLead').textContent='三重の黄金陣、完全開門！！';
@@ -1710,7 +1749,7 @@ function buildAmidaRound(round){
     }
   }
 }
-function amidaInit(){AM=null;buildAmidaRound(1)}
+function amidaInit(){AM=null;buildAmidaRound(MID.amida===2?2:1)}
 function updateAmidaHUD(){
   const used=AM.cands.filter(c=>c.on).length;
   $('#aRoundBadge').textContent=`第${AM.round}幕 / 全2幕`;
@@ -1846,6 +1885,7 @@ renderers.amida=(now,dt)=>{
       if(w.end===AM.goal){
         SFX.sparkle();spawn(rect.left+px*rect.width/AW,rect.bottom-30,{n:45,shape:'star',size:10,colors:['#fae084','#fff','#c2252c']});
         if(AM.round===1){
+          MID.amida=2;saveState();
           toast('🎉 第1幕突破！続いてワープ陣つきの第2幕だ！',2300);
           setTimeout(()=>buildAmidaRound(2),1100);
         }else{
@@ -1905,6 +1945,13 @@ function scratchInit(bonusSonar=0){
   fctx.globalAlpha=1;
 
   SC={relics,bombs,stamina:100,sonars:DVAL(4,3,2)+bonusSonar,sonarUntil:0,sonarR:0,last:null,done:false,failed:false,splats:[],retries:(SC?.retries||0)+bonusSonar};
+  if(bonusSonar===0&&MID.scratch&&MID.scratch.found>0&&MID.scratch.found<5){
+    SC.stamina=MID.scratch.stamina||80;SC.sonars=MID.scratch.sonars??SC.sonars;
+    for(let k=0;k<MID.scratch.found;k++){
+      const r=SC.relics[k];r.found=true;
+      fctx.globalCompositeOperation='destination-out';fctx.beginPath();fctx.arc(r.x,r.y,28,0,7);fctx.fill();
+    }
+  }
   $('#sRetryBtn').style.display='none';$('#sonarBtn').style.display='';
   updateScratchHUD();
 }
@@ -1958,6 +2005,8 @@ function scratchAt(e){
       fctx.beginPath();fctx.arc(r.x,r.y,28,0,7);fctx.fill();
       spawn(rect.left+r.x*rect.width/SW,rect.top+r.y*rect.height/SH,{n:30,shape:'star',size:9,colors:['#fae084','#fff']});
       toast(`✨「${r.name}」を発掘！（耐久+8%回復）`,1700);
+      const fcNow=SC.relics.filter(x=>x.found).length;
+      if(fcNow<5){MID.scratch={found:fcNow,stamina:Math.round(SC.stamina),sonars:SC.sonars};saveState()}
     }
   }
   updateScratchHUD();
@@ -2052,7 +2101,7 @@ function setupBoxRound(r,keepMiss=false){
   setTimeout(()=>{$$('#stage .tbox.has-gem').forEach(b=>b.classList.add('open'));SFX.sparkle()},350);
   setTimeout(()=>{$$('#stage .tbox').forEach(b=>b.classList.remove('open'));BX.phase='idle';btn.disabled=false;btn.textContent=`第${r}戦 シャッフル開始！`},1650);
 }
-function boxInit(){BX={round:1,slots:[],phase:'idle',misses:0,roundMiss:0};setupBoxRound(1)}
+function boxInit(){const r=(MID.box>=2&&MID.box<=3)?MID.box:1;BX={round:r,slots:[],phase:'idle',misses:0,roundMiss:0};setupBoxRound(r)}
 
 $('#shuffleBtn').onclick=async function(){
   if(BX.phase!=='idle')return;
@@ -2086,6 +2135,7 @@ $('#stage').onclick=e=>{
   if(b.classList.contains('has-gem')){
     SFX.sparkle();spawn(rect.left+rect.width/2,rect.top+24,{n:50,shape:'star',size:10,colors:['#fae084','#fff','#ffd23f']});
     if(BX.round<3){
+      MID.box=BX.round+1;saveState();
       $('#boxLead').textContent=`お見事正解！次はさらに箱が増えて速くなる第${BX.round+1}戦だ！`;
       setTimeout(()=>setupBoxRound(BX.round+1),1350);
     }else{
@@ -2160,6 +2210,9 @@ function plinkoInit(bonusBalls=0){
 
   PK={eng,mills,cloud,drums,pegs,ball:null,ballAge:0,balls:DVAL(8,6,5)+bonusBalls,used:0,score:0,
       lit:[false,false,false,false,false],need:DVAL(2,3,4),windCd:0,done:false,retries:(PK?.retries||0)+bonusBalls};
+  if(bonusBalls===0&&MID.plinko&&MID.plinko.balls>0){
+    PK.lit=[...MID.plinko.lit];PK.balls=MID.plinko.balls;PK.score=MID.plinko.score||0;PK.used=MID.plinko.used||0;
+  }
   $('#pRetryBtn').style.display='none';$('#windL').style.display=$('#windR').style.display='';
   updatePlinkoHUD();
 }
@@ -2270,6 +2323,7 @@ renderers.plinko=(now,dt)=>{
       }
       updatePlinkoHUD();
       const lc=PK.lit.filter(Boolean).length;
+      if(lc<PK.need&&PK.balls>0){MID.plinko={lit:[...PK.lit],balls:PK.balls,score:PK.score,used:PK.used};saveState()}
       if(lc>=PK.need){
         PK.done=true;
         const rank=PK.used<=PK.need?'神技・一発点灯':'大社開運・名人';
@@ -2290,7 +2344,9 @@ let mMistakes=0;
 
 function magicInit(){
   mMistakes=0;
-  magicAct1();
+  if(MID.magic===3)magicAct3();
+  else if(MID.magic===2)magicAct2();
+  else magicAct1();
 }
 
 // 第一幕：瞬間記憶・消えた縁起札（9枚記憶→1枚消失当て）
@@ -2324,6 +2380,7 @@ async function magicAct1(){
 
   $$('#mStage .choice-btn').forEach(b=>b.onclick=()=>{
     if(b.dataset.c===vanished){
+      MID.magic=2;saveState();
       SFX.sparkle();toast('✨ 正解！鋭い記憶力だ！第二幕へ進むぞ！',2000);
       setTimeout(magicAct2,1000);
     }else{
@@ -2370,6 +2427,7 @@ function magicAct2(){
     if(i===seq[idx]){
       idx++;$('#orbProg').textContent=`いいぞ！（${idx} / ${len}）`;
       if(idx>=len){
+        MID.magic=3;saveState();
         playing=true;SFX.sparkle();toast('🎵 完璧な音感だ！いよいよ最終幕・大予言へ！',2100);
         setTimeout(magicAct3,1100);
       }
@@ -2486,10 +2544,12 @@ const LANES=[88,152,218,282];
 let D=null;
 
 function driveInit(){
-  D={run:false,x:DW/2,vx:0,tx:DW/2,dist:0,goal:DVAL(6200,8800,11500),speed:4.5,
-     items:[],coins:0,quota:DVAL(10,16,24),shields:3,invUntil:0,air:0,boost:100,
+  const goal=DVAL(6200,8800,11500),sv=MID.drive;
+  const initDist=sv?.zone===3?goal*.68:sv?.zone===2?goal*.34:0;
+  D={run:false,x:DW/2,vx:0,tx:DW/2,dist:initDist,goal,speed:4.5,zoneSaved:sv?.zone||1,
+     items:[],coins:sv?.coins||0,quota:DVAL(10,16,24),shields:3,invUntil:0,air:0,boost:100,
      pits:0,overtime:false,done:false,scroll:0,trees:Array.from({length:10},(_,i)=>({y:i*58,side:i%2}))};
-  $('#dProg').style.width='0';$('#driveBtn').style.display='';$('#driveBtn').disabled=false;
+  $('#dProg').style.width=Math.min(100,D.dist/D.goal*100)+'%';$('#driveBtn').style.display='';$('#driveBtn').disabled=false;
   $('#jumpBtn').style.display='none';
   $('#dZoneBadge').textContent=`目標：小判${D.quota}枚 ＆ ゴール`;
   $('#dLead').textContent=`小判を${D.quota}枚以上集めて本殿鳥居へ！危ない時はターボジャンプで飛び越えろ！`;
@@ -2525,6 +2585,7 @@ renderers.drive=(now,dt)=>{
     $('#jumpBtn').disabled=D.boost<100||D.air>0;
     $('#jumpBtn').textContent=D.boost>=100?'🚀 ターボジャンプ！':`⚡ チャージ ${Math.floor(D.boost)}%`;
     $('#dZoneBadge').textContent=['','第一区：城下町','第二区：白銀の富士峠','第三区：黄金の天空参道'][zone];
+    if(zone>D.zoneSaved){D.zoneSaved=zone;MID.drive={zone,coins:D.coins};saveState()}
 
     // アイテム・障害物・ライバル車スポーン
     const spawnRate=DVAL(.038,.052,.068)*f;
@@ -2784,11 +2845,13 @@ bcv.width=BW*DPR;bcv.height=BH*DPR;bx.scale(DPR,DPR);
 let BS=null;
 
 function bossInit(){
-  BS={run:false,px:BW/2,tx:BW/2,lx:BW/2,ly:122,gauge:0,maxG:DVAL(240,360,480),
-      phase:1,jaw:0,jawOpen:false,jawTimer:0,shots:[],ebullets:[],stars:[],
+  const maxG=DVAL(240,360,480),sp=MID.boss||1;
+  const initG=sp===3?maxG*.68:sp===2?maxG*.34:0;
+  BS={run:false,px:BW/2,tx:BW/2,lx:BW/2,ly:122,gauge:initG,maxG,
+      phase:sp,jaw:0,jawOpen:false,jawTimer:0,shots:[],ebullets:[],stars:[],
       shields:4,invUntil:0,feverUntil:0,fireCd:0,ebCd:0,done:false,winAt:0};
   $('#bossStartBtn').style.display='';$('#bossStartBtn').disabled=false;
-  $('#bossPhaseBadge').textContent='最終決戦・第一形態';
+  $('#bossPhaseBadge').textContent=['','最終決戦・第一形態','第二形態：旋風陣','最終形態：黄金覚醒！'][sp];
   $('#bossLead').textContent='指で左右に動いて自動発射！獅子神の攻撃をかわし、口が開いた瞬間に撃ち込め！';
 }
 $('#bossStartBtn').onclick=function(){
@@ -2862,7 +2925,7 @@ renderers.boss=(now,dt)=>{
   const pct=clamp(BS.gauge/BS.maxG,0,1);
   const newPhase=pct<.34?1:pct<.68?2:3;
   if(newPhase!==BS.phase&&!BS.done){
-    BS.phase=newPhase;SFX.lock();
+    BS.phase=newPhase;MID.boss=BS.phase;saveState();SFX.lock();
     $('#bossPhaseBadge').textContent=['','最終決戦・第一形態','第二形態：旋風陣','最終形態：黄金覚醒！'][BS.phase];
     toast(BS.phase===2?'⚡ 第二形態！獅子神の動きが速くなるぞ！':'🔥 最終形態・黄金覚醒！！あと少しだ！！',2200);
     // フェーズ移行でフィーバー星を1個プレゼント
@@ -2993,6 +3056,15 @@ renderers.boss=(now,dt)=>{
   bx.fillText(`🦁 開運まんぷく度 ${Math.round(pct*100)}%`,22,24);
   bx.textAlign='right';bx.fillText('⛩️'.repeat(BS.shields),BW-22,24);
 };
+
+// 再訪問・リロード時の完全自動復帰（一度でも開門済みなら自動で前回の画面へ復帰）
+if(STATE.opened){
+  const targetScr=STATE.lastScreen&&STATE.lastScreen!=='opening'?STATE.lastScreen:'hub';
+  openGates(true,true);
+  if(targetScr!=='hub'&&(GAME_KEYS.includes(targetScr)||(targetScr==='boss'&&(Object.keys(DONE).filter(k=>PRIZES[k]).length>=GAME_KEYS.length||forceUnlockBoss)))){
+    setTimeout(()=>showNow(targetScr),90);
+  }
+}
 
 </script>
 </body>
