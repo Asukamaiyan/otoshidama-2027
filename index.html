@@ -162,9 +162,9 @@ rt{font-size:.5em;font-weight:700;letter-spacing:0;line-height:1.05;opacity:.92;
 .title span{display:inline-block;opacity:0;transform:translateY(-46px) scale(1.65);filter:blur(8px)}
 #hub.rise .title span{animation:inkdrop .95s cubic-bezier(.2,1.4,.4,1) forwards}
 @keyframes inkdrop{to{opacity:1;transform:none;filter:none}}
-.sub{color:var(--kin-l);letter-spacing:.35em;font-weight:900;font-size:14px;margin-top:6px;opacity:0;transition:opacity 1s 1.6s;text-shadow:0 2px 6px #000}
-.to{color:#fff;font-size:clamp(20px,5vw,26px);font-weight:900;margin:8px 0 0;opacity:0;transition:opacity 1s 1.9s;text-shadow:0 2px 10px #000b}
-#hub.rise .sub,#hub.rise .to{opacity:1}
+.vista-ui .sub{color:var(--kin-l);letter-spacing:.35em;font-weight:900;font-size:14px;margin-top:6px;opacity:0;transition:opacity 1s 1.6s;text-shadow:0 2px 6px #000}
+.vista-ui .to{color:#fff;font-size:clamp(20px,5vw,26px);font-weight:900;margin:8px 0 0;opacity:0;transition:opacity 1s 1.9s;text-shadow:0 2px 10px #000b}
+#hub.rise .vista-ui .sub,#hub.rise .vista-ui .to{opacity:1}
 .hero{display:block;width:146px;margin:110px auto 0;opacity:0;cursor:pointer;filter:drop-shadow(0 12px 16px rgba(0,0,0,.45))}
 #hub.rise .hero{animation:hopin 1.2s 2.1s cubic-bezier(.3,1.6,.5,1) forwards,bob 2.5s 3.3s ease-in-out infinite}
 @keyframes hopin{0%{opacity:0;transform:translateX(-220px) translateY(-60px) rotate(-28deg)}100%{opacity:1;transform:none}}
@@ -418,6 +418,12 @@ rt{font-size:.5em;font-weight:700;letter-spacing:0;line-height:1.05;opacity:.92;
 .sbtn{width:100%;padding:12px 14px;border-radius:12px;font-weight:900;font-size:14px;text-align:center;color:#fff;background:linear-gradient(180deg,#e04048,var(--beni));box-shadow:0 4px 0 var(--beni-d)}
 .sbtn.gold{background:linear-gradient(180deg,#fff0a8,#e0ad28);color:#3f1d04;box-shadow:0 4px 0 #8c630c}
 .sbtn.sub{background:#e8dac0;color:#4a3520;box-shadow:0 3px 0 #baa582;font-size:13px;padding:9px 12px}
+.sbtn.danger{background:linear-gradient(180deg,#ef3b42,#a8181f);color:#fff;box-shadow:0 3px 0 #5e0b10;font-size:13px;padding:10px 10px}
+.sbtn:disabled{opacity:.55;pointer-events:none}
+.reset-confirm{background:#fff1f2;border:2px solid var(--beni);border-radius:12px;padding:11px 12px;text-align:center;animation:rcPop .18s ease-out}
+@keyframes rcPop{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+.reset-confirm .rc-msg{font-size:12.5px;font-weight:900;color:#88131b;line-height:1.5;margin-bottom:9px}
+.reset-confirm .rc-btns{display:grid;grid-template-columns:1fr 1.3fr;gap:8px}
 .code-box{background:#fff;border:1.5px solid #cbb692;border-radius:10px;padding:10px;margin-bottom:12px}
 .code-box label{display:block;font-size:12px;font-weight:900;color:#6e4b16;margin-bottom:5px}
 .code-row{display:flex;gap:6px}
@@ -757,14 +763,23 @@ details.maker summary{cursor:pointer;font-weight:900;font-size:13px;color:#5a381
       </div>
     </details>
     <details class="maker">
-      <summary>🎁 おとなの かたへ：お名前・トミカ台数の設定URL作成 ＆ リセット</summary>
+      <summary>🎁 おとなの かたへ：お名前・トミカ台数の設定URL作成</summary>
       <div class="maker-fields" id="makerFields"></div>
       <div style="display:grid;gap:8px;margin-top:10px">
-        <button class="sbtn gold" id="copyGiftUrlBtn" style="font-size:13px;padding:10px">✨ この内容で「プレゼント専用URL」をコピー</button>
-        <button class="sbtn sub" id="replayOpBtn">🚪 さいしょの「ふすま演出」を もういちど みる</button>
-        <button class="sbtn sub" id="resetSaveBtn">🗑️ セーブデータを けして さいしょからにする</button>
+        <button type="button" class="sbtn gold" id="copyGiftUrlBtn" style="font-size:13px;padding:10px">✨ この内容で「プレゼント専用URL」をコピー</button>
       </div>
     </details>
+    <div style="display:grid;gap:8px;margin-top:12px;padding-top:11px;border-top:1.5px dashed #d5c19c">
+      <button type="button" class="sbtn sub" id="replayOpBtn">🚪 さいしょの「ふすま演出」を もういちど みる</button>
+      <button type="button" class="sbtn sub" id="resetSaveBtn">🗑️ セーブデータを けして さいしょからにする</button>
+      <div id="resetConfirmBox" class="reset-confirm" style="display:none">
+        <div class="rc-msg">⚠️ ほんとうに きろくを ぜんぶ けして<br>さいしょ（スタンプ 0 / 8 こ）に もどしますか？</div>
+        <div class="rc-btns">
+          <button type="button" class="sbtn sub" id="resetNoBtn">やめる</button>
+          <button type="button" class="sbtn danger" id="resetYesBtn">🗑️ リセットする</button>
+        </div>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -1552,8 +1567,9 @@ if(URL_PARAMS.get('s')){
 }
 if(STATE.diff&&['easy','normal','hard'].includes(STATE.diff)){DIFF=STATE.diff;updateDiffUI(false)}
 
-let savePulseTimer=0;
+let savePulseTimer=0,saveDisabled=false;
 function saveState(){
+  if(saveDisabled)return;
   STATE.secrets=[...FOUND];
   STATE.diff=DIFF;
   STATE.savedAt=new Date().toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'});
@@ -1569,7 +1585,7 @@ function saveState(){
 }
 addEventListener('visibilitychange',()=>{
   if(document.visibilityState==='hidden'){
-    if(opened)saveState();
+    if(opened&&!saveDisabled)saveState();
     if(window.Tone&&bgmOn){bgmWasOnBeforeHide=true;try{Tone.Transport.pause()}catch(e){}}
   }else{
     last=performance.now();
@@ -1577,7 +1593,7 @@ addEventListener('visibilitychange',()=>{
     if(window.Tone&&bgmWasOnBeforeHide&&bgmOn){bgmWasOnBeforeHide=false;try{Tone.Transport.start()}catch(e){}}
   }
 });
-addEventListener('pagehide',()=>{if(opened)saveState()});
+addEventListener('pagehide',()=>{if(opened&&!saveDisabled)saveState()});
 
 function countCleared(){return GAME_KEYS.filter(k=>DONE[k]).length}
 
@@ -1629,14 +1645,32 @@ function renderSaveModal(){
     });
   }
 }
+let resetArmTimer=0;
+function disarmResetConfirm(){
+  clearTimeout(resetArmTimer);
+  const box=$('#resetConfirmBox'),btn=$('#resetSaveBtn'),yes=$('#resetYesBtn');
+  if(box)box.style.display='none';
+  if(btn)btn.style.display='';
+  if(yes)yes.disabled=false;
+}
+function clearStoredSave(){
+  try{localStorage.removeItem(SAVE_KEY)}catch(e){}
+  const ek=encodeURIComponent(SAVE_KEY);
+  const base=location.pathname.replace(/\/[^/]*$/,'/')||'/';
+  ['/',location.pathname,base,base.replace(/\/$/,'')].forEach(p=>{
+    if(!p)return;
+    try{document.cookie=`${ek}=; max-age=0; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=${p}; SameSite=Lax`}catch(e){}
+    try{document.cookie=`${ek}=; max-age=0; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=${p}`}catch(e){}
+  });
+}
 function openSaveModal(){
   if(show.busy||$('#reward').classList.contains('on')||$('#saveModal').classList.contains('on'))return;
-  saveState();renderSaveModal();$('#saveModal').classList.add('on');SFX.click();
+  disarmResetConfirm();saveState();renderSaveModal();$('#saveModal').classList.add('on');SFX.click();
 }
 $('#saveBtn').onclick=openSaveModal;
 $('#hubSaveBtn').onclick=openSaveModal;
-$('#closeSaveBtn').onclick=()=>{SFX.click();$('#saveModal').classList.remove('on')};
-$('#saveModal').onclick=e=>{if(e.target.id==='saveModal'){$('#saveModal').classList.remove('on')}};
+$('#closeSaveBtn').onclick=()=>{SFX.click();disarmResetConfirm();$('#saveModal').classList.remove('on')};
+$('#saveModal').onclick=e=>{if(e.target.id==='saveModal'){disarmResetConfirm();$('#saveModal').classList.remove('on')}};
 
 $('#copySaveUrlBtn').onclick=()=>{
   saveState();
@@ -1667,14 +1701,68 @@ $('#copyGiftUrlBtn').onclick=()=>{
 };
 $('#replayOpBtn').onclick=()=>{
   STATE.opened=false;STATE.lastScreen='hub';saveState();
+  saveDisabled=true;opened=false;
   location.reload();
 };
 $('#resetSaveBtn').onclick=()=>{
-  if(!confirm('ほんとうに セーブデータを けして さいしょ（0/8）に もどしますか？'))return;
-  try{localStorage.removeItem(SAVE_KEY)}catch(e){}
-  try{document.cookie=`${encodeURIComponent(SAVE_KEY)}=; max-age=0; path=/`}catch(e){}
+  SFX.click();
+  $('#resetSaveBtn').style.display='none';
+  const box=$('#resetConfirmBox'),yes=$('#resetYesBtn');
+  box.style.display='block';
+  yes.disabled=true;
+  clearTimeout(resetArmTimer);
+  resetArmTimer=setTimeout(()=>{yes.disabled=false},300);
+  box.scrollIntoView({behavior:'smooth',block:'nearest'});
+};
+$('#resetNoBtn').onclick=()=>{SFX.click();disarmResetConfirm()};
+$('#resetYesBtn').onclick=()=>{
+  if($('#resetYesBtn').disabled)return;
+  SFX.click();
+  // 1. リロード時の pagehide / visibilitychange 自動上書きセーブを即座に遮断
+  saveDisabled=true;
+  opened=false;
+  clearTimeout(savePulseTimer);
+
+  // 2. メモリ上の全進行データも完全に初期化
+  Object.keys(DONE).forEach(k=>delete DONE[k]);
+  Object.keys(RANKS).forEach(k=>delete RANKS[k]);
+  Object.keys(MID).forEach(k=>delete MID[k]);
+  FOUND.clear();
+  STATE.boss=false;STATE.secrets=[];STATE.opened=false;
+  STATE.diff='easy';STATE.diffChosen=false;STATE.lastScreen='hub';STATE.savedAt=null;
+  DIFF='easy';forceUnlockBoss=false;pendingStamp=null;pendingFirst=false;
+  rewardBusy=false;rOkReady=false;emaBusy=false;show.busy=false;gameSeq++;
+
+  // 3. localStorage と Cookie の両方を全パスで確実に削除
+  clearStoredSave();
+
+  // 4. URLの引き継ぎパラメータ(?s=)・ハッシュ(#boss)を除去（お名前設定 ?g= は維持）
   const u=new URL(location.href);u.searchParams.delete('s');u.hash='';
-  location.href=u.toString();
+  try{history.replaceState(null,'',u.pathname+u.search)}catch(e){}
+
+  // 5. 即座に画面UIも初期状態（大襖・0/8）へ戻したうえでクリーンリロード
+  disarmResetConfirm();
+  $('#saveModal').classList.remove('on');
+  $('#reward').classList.remove('on');
+  $('#letter').classList.remove('on');
+  $('#topBar').style.display='none';
+  if(window.Tone&&bgmOn){try{Tone.Transport.pause()}catch(e){}}
+  $$('.slot').forEach(s=>s.classList.remove('on','instant'));
+  $$('.ema').forEach(e=>{e.classList.remove('done');const rt=e.querySelector('.rank-tag');if(rt)rt.textContent=''});
+  $$('.sorb').forEach(o=>o.classList.remove('lit'));
+  $('#plist').innerHTML='';
+  $('#secretCnt').textContent='🔍 かくれた「ひみつ」さがし：0 / 6 こ';
+  updateDiffUI(false);refreshSanctuary(false);updateResumeButton();
+  $$('.screen').forEach(s=>s.classList.remove('active'));
+  $('#hub').classList.remove('rise','all-clear');
+  const op=$('#opening');op.style.display='';op.classList.remove('open');op.classList.add('active');
+  $('#openBtn').disabled=false;$('#resumeBtn').disabled=false;
+  const dl=$('.door.l'),dr=$('.door.r'),th=$('#slideThumb');
+  if(dl)dl.style.transform='';if(dr)dr.style.transform='';if(th)th.style.transform='';
+  current='opening';
+  toast('🗑️ セーブデータを リセットしました！',2200);
+  setTimeout(()=>{saveDisabled=false},1200);
+  location.reload();
 };
 
 function renderMiniStamps(){
@@ -1846,12 +1934,12 @@ $('#bossGateBtn').onclick=()=>{
   SFX.miss();
   if(window.anime){anime.remove('#sanctuary');$('#sanctuary').style.transform='';anime({targets:'#sanctuary',translateX:[-8,8,-6,6,0],duration:360,easing:'easeInOutQuad'})}
   clearTimeout(gateTapTimer);gateTapCnt++;
-  gateTapTimer=setTimeout(()=>gateTapCnt=0,1400);
-  if(gateTapCnt>=5){
+  gateTapTimer=setTimeout(()=>gateTapCnt=0,gateTapCnt===5?3500:1400);
+  if(gateTapCnt===5){
+    toast('🔓【おうちのひと確認用】もう1かい タップすると さいごのボスを かりかいほう します',3200);
+  }else if(gateTapCnt>=6){
     gateTapCnt=0;
-    if(confirm('【おうちのひと・確認用】いますぐ さいごのボスを かりかいほう して ためしますか？')){
-      forceUnlockBoss=true;SFX.open();refreshSanctuary();toast('🔓 さいごのボスを ひらきました！');
-    }
+    forceUnlockBoss=true;SFX.open();refreshSanctuary();toast('🔓 さいごのボスを ひらきました！',2600);
   }else{
     toast(`⛩️ あと ${total-cnt} こ スタンプを あつめると ひらくよ！`,2000);
   }
