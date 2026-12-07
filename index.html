@@ -1706,6 +1706,9 @@ function refreshSanctuary(justStamped=false){
         sanc.scrollIntoView({behavior:'smooth',block:'center'})},1300);
     }
   }else{
+    sanc.classList.remove('unlocked');btn.classList.add('locked');
+    $('#sancDesc').textContent='スタンプを 8こ ぜんぶ あつめると とびらが ひらくよ！';
+    $('#reLetterBtn').classList.remove('show');
     btn.textContent=`🔒 カギが かかっているよ（あと ${total-cnt} こ）`;
   }
 }
